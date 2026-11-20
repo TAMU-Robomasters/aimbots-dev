@@ -123,9 +123,9 @@ static constexpr SmoothPIDConfig PITCH_POSITION_CASCADE_PID_CONFIG = {
 
 // VELOCITY PID CONSTANTS
 static constexpr SmoothPIDConfig YAW_VELOCITY_PID_CONFIG = {
-    .kp = 1200.0f,  
-    .ki = 10.0f,    
-    .kd = 0.0f,
+    .kp = 600.0f,  
+    .ki = 7.0f,    
+    .kd = 7.0f,
     .maxICumulative = 2000.0f,
     .maxOutput = M3508_MAX_OUTPUT,
     .tQDerivativeKalman = 1.0f,
@@ -140,7 +140,7 @@ static constexpr SmoothPIDConfig PITCH_VELOCITY_PID_CONFIG = {
     .kp = 900.0f, 
     .ki = 90.0f,  
     .kd = 0.0f,
-    .maxICumulative = 15000,
+    .maxICumulative = 2000,
     .maxOutput = GM6020_MAX_OUTPUT,
     .tQDerivativeKalman = 1.0f,
     .tRDerivativeKalman = 1.0f,

@@ -225,8 +225,7 @@ static void mainLoop(src::Drivers *drivers) {
 
         // Was modm::delay_us(10): yield so the other fibers run.
         modm::this_fiber::yield();
-    }
-}
+    }}
 
 static void initializeIo(src::Drivers *drivers) {
     modm::platform::RandomNumberGenerator::enable();
