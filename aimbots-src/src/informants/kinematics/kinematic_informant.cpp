@@ -533,10 +533,11 @@ void KinematicInformant::updateChassisIMUAngles() {
     YawTorqueDisplay = gimbalSubsystem->getYawMotorTorque(0);
 
     yawMotorRPMDisplay = gimbalSubsystem->getYawMotorRPM(0);
-#ifdef YAW_3508
-    // Only robots with a 3508 yaw + CANcoder expose this yaw position display value.
-    // YawPosEncoder is display-only and unused elsewhere, so turret-IMU robots without a
-    // CANcoder (e.g. aerial) simply leave it at 0.
+#if defined(ALL_SENTRIES)
+    // Sentry uses the turret IMU for field-relative yaw and the DJI motor
+    // encoder for the chassis-relative yaw measurement.
+    YawPosEncoder = gimbalSubsystem->getYawMotorAngleWrapped(0);
+#elif defined(YAW_3508)
     YawPosEncoder = drivers->cancoder.getAbsolutePositionRadians();
 #endif
 
