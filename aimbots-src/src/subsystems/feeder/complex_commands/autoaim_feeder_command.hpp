@@ -1,6 +1,6 @@
 #pragma once
 #include <cstdint>
-#include "subsystems/feeder/basic_commands/dual_barrel_feeder_command.hpp"
+#include "subsystems/feeder/complex_commands/feeder_limit_command.hpp"
 #include "subsystems/feeder/complex_commands/feeder_shot_timing_command.hpp"
 #include "subsystems/feeder/control/feeder.hpp"
 #include "utils/ref_system/ref_helper_turreted.hpp"
@@ -22,8 +22,6 @@ public:
 	src::Drivers* drivers,
 	FeederSubsystem* feeder,
 	src::Utils::RefereeHelperTurreted*,
-    std::array<BarrelID, 2> BARREL_IDS,
-    uint8_t projectileBuffer,
 	int UMJAM_TIMER_MS = 300);
 
 
@@ -39,7 +37,7 @@ public:
 private:
 
     src::Drivers* drivers;
-    DualBarrelFeederCommand dualBarrelFeederCommand;
+    FeederLimitCommand feederLimitCommand;
     FeederShotTimingCommand feederShotTimingCommand;
     AutoAimFeederState currentState = AutoAimFeederState::IDLE;
     tap::arch::MilliTimeout noTargetTimer;

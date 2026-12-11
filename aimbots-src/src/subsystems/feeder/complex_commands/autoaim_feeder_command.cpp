@@ -1,7 +1,7 @@
 #include "autoaim_feeder_command.hpp"
 #include "tap/control/subsystem.hpp"
 #include "communicators/jetson/jetson_protocol.hpp"
-#include "subsystems/feeder/basic_commands/dual_barrel_feeder_command.hpp"
+#include "subsystems/feeder/complex_commands/feeder_limit_command.hpp"
 #include "subsystems/feeder/complex_commands/feeder_limit_command.hpp"
 #include "subsystems/feeder/complex_commands/feeder_shot_timing_command.hpp"
 #include "subsystems/feeder/control/feeder.hpp"
@@ -19,12 +19,10 @@ AutoAimFeederCommand::AutoAimFeederCommand(
     src::Drivers* drivers,
     FeederSubsystem* feeder,
     src::Utils::RefereeHelperTurreted* refHelper,
-    std::array<BarrelID, 2> BARREL_IDS,
-    uint8_t projectileBuffer,
     int UNJAM_TIMER_MS)
     : TapComprisedCommand(drivers),
       drivers(drivers),
-      dualBarrelFeederCommand(drivers, feeder, refHelper, BARREL_IDS, projectileBuffer, UNJAM_TIMER_MS),
+      feederLimitCommand(drivers, feeder, refHelper, UNJAM_TIMER_MS),
       feederShotTimingCommand(drivers, feeder, refHelper, UNJAM_TIMER_MS)
 {
     addSubsystemRequirement(dynamic_cast<tap::control::Subsystem*>(feeder));
@@ -32,7 +30,7 @@ AutoAimFeederCommand::AutoAimFeederCommand(
 }
 
 void AutoAimFeederCommand::initialize() {
-    descheduleIfScheduled(this->comprisedCommandScheduler, &dualBarrelFeederCommand, true);
+    descheduleIfScheduled(this->comprisedCommandScheduler, &feederLimitCommand, true);
     descheduleIfScheduled(this->comprisedCommandScheduler, &feederShotTimingCommand, true);
     currentState = AutoAimFeederState::IDLE;
     noTargetTimer.stop();
@@ -43,7 +41,7 @@ void AutoAimFeederCommand::execute() {
     Informants::Vision::CVState autoAimState = drivers->cvCommunicator.getLastValidAimMessage().cvState;
 
     if (!jetsonOnline) {
-        descheduleIfScheduled(this->comprisedCommandScheduler, &dualBarrelFeederCommand, true);
+        descheduleIfScheduled(this->comprisedCommandScheduler, &feederLimitCommand, true);
         descheduleIfScheduled(this->comprisedCommandScheduler, &feederShotTimingCommand, true);
         currentState = AutoAimFeederState::IDLE;
         noTargetTimer.stop();
@@ -53,7 +51,7 @@ void AutoAimFeederCommand::execute() {
     switch (currentState) {
         case AutoAimFeederState::IDLE:
             if (autoAimState == Informants::Vision::CONTINUOUS_FIRE) {
-                scheduleIfNotScheduled(this->comprisedCommandScheduler, &dualBarrelFeederCommand);
+                scheduleIfNotScheduled(this->comprisedCommandScheduler, &feederLimitCommand);
                 currentState = AutoAimFeederState::CONTINUOUS_FIRE;
             } else if (autoAimState == Informants::Vision::SHOT_TIMING) {
                 scheduleIfNotScheduled(this->comprisedCommandScheduler, &feederShotTimingCommand);
@@ -64,13 +62,13 @@ void AutoAimFeederCommand::execute() {
         case AutoAimFeederState::CONTINUOUS_FIRE:
             if (autoAimState == Informants::Vision::SHOT_TIMING) {
                 noTargetTimer.stop();
-                descheduleIfScheduled(this->comprisedCommandScheduler, &dualBarrelFeederCommand, true);
+                descheduleIfScheduled(this->comprisedCommandScheduler, &feederLimitCommand, true);
                 scheduleIfNotScheduled(this->comprisedCommandScheduler, &feederShotTimingCommand);
                 currentState = AutoAimFeederState::SHOT_TIMING;
             } else if (autoAimState == Informants::Vision::NO_TARGET) {
                 if (noTargetTimer.isStopped()) noTargetTimer.restart(NO_TARGET_IDLE_TIMEOUT_MS);
                 if (noTargetTimer.isExpired()) {
-                    descheduleIfScheduled(this->comprisedCommandScheduler, &dualBarrelFeederCommand, true);
+                    descheduleIfScheduled(this->comprisedCommandScheduler, &feederLimitCommand, true);
                     currentState = AutoAimFeederState::IDLE;
                     noTargetTimer.stop();
                 }
@@ -83,7 +81,7 @@ void AutoAimFeederCommand::execute() {
             if (autoAimState == Informants::Vision::CONTINUOUS_FIRE) {
                 noTargetTimer.stop();
                 descheduleIfScheduled(this->comprisedCommandScheduler, &feederShotTimingCommand, true);
-                scheduleIfNotScheduled(this->comprisedCommandScheduler, &dualBarrelFeederCommand);
+                scheduleIfNotScheduled(this->comprisedCommandScheduler, &feederLimitCommand);
                 currentState = AutoAimFeederState::CONTINUOUS_FIRE;
             } else if (autoAimState == Informants::Vision::NO_TARGET) {
                 if (noTargetTimer.isStopped()) noTargetTimer.restart(NO_TARGET_IDLE_TIMEOUT_MS);
@@ -101,7 +99,7 @@ void AutoAimFeederCommand::execute() {
 }
 
 void AutoAimFeederCommand::end(bool interrupted) {
-    descheduleIfScheduled(this->comprisedCommandScheduler, &dualBarrelFeederCommand, interrupted);
+    descheduleIfScheduled(this->comprisedCommandScheduler, &feederLimitCommand, interrupted);
     descheduleIfScheduled(this->comprisedCommandScheduler, &feederShotTimingCommand, interrupted);
 }
 

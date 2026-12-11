@@ -30,11 +30,13 @@
 #include "subsystems/chassis/complex_commands/chassis_toggle_drive_custom_controller_command.hpp"
 #include "subsystems/chassis/basic_commands/chassis_tokyo_master_command.hpp"
 //
-#include "subsystems/feeder/basic_commands/dual_barrel_feeder_command.hpp"
+#include "subsystems/feeder/complex_commands/feeder_limit_command.hpp"
+#include "subsystems/feeder/complex_commands/autoaim_feeder_command.hpp"
 #include "subsystems/feeder/basic_commands/full_auto_feeder_command.hpp"
 #include "subsystems/feeder/complex_commands/feeder_limit_command.hpp"
 #include "subsystems/feeder/basic_commands/stop_feeder_command.hpp"
 #include "subsystems/feeder/control/feeder.hpp"
+
 //
 #include "subsystems/gimbal/basic_commands/gimbal_chase_command.hpp"
 #include "subsystems/gimbal/basic_commands/gimbal_control_command.hpp"
@@ -138,6 +140,8 @@ bool barrelCaliDoneFlag = false;
 // Robot Specific Controllers ------------------------------------------------
 GimbalChassisRelativeController gimbalChassisRelativeController(&gimbal);
 GimbalFieldRelativeController gimbalFieldRelativeController(drivers(), &gimbal);
+AutoAimFeederCommand autoAimFeederCommand(drivers(), &feeder, &refHelper, UNJAM_TIMER_MS);
+
 
 // Ballistics Solver -------------------------------------------------------
 src::Utils::Ballistics::BallisticsSolver ballisticsSolver(drivers(), BARREL_POSITION_FROM_GIMBAL_ORIGIN);
@@ -323,7 +327,7 @@ auto rightSwitchMid = std::make_unique<HoldCommandMapping>(
 // Runs shooter with feeder and closes hopper
 auto rightSwitchUp = std::make_unique<HoldRepeatCommandMapping>(
     drivers(),
-    std::vector<Command *>{&feederLimitCommand, &runShooterWithFeederCommand},
+    std::vector<Command *>{&autoAimFeederCommand, &runShooterWithFeederCommand},
     &rightSwitchUpState,
     true);
 

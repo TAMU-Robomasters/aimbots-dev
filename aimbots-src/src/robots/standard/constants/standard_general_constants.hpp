@@ -35,8 +35,8 @@ static Vector3f CAMERA_ORIGIN_RELATIVE_TO_TURRET_ORIGIN{ // in meters
 
 static Vector3f TURRET_ORIGIN_RELATIVE_TO_CHASSIS_ORIGIN{
     0.0f, // x
-    -0.02f, // y
-    0.225f  // z
+    0.0f, // y
+    0.0f  // z
 };
 
 // Camera mounting offset relative to the gimbal/turret orientation (degrees)
@@ -45,7 +45,7 @@ static constexpr float CAMERA_PITCH_OFFSET_ANGLE_DEGREES = 0.0f;
 
 static Vector3f CHASSIS_START_POSITION_RELATIVE_TO_WORLD{
     0.0f, // x
-    0.0f, // y
+    0.0f, // y1.
     0.0f, // z
 };
 

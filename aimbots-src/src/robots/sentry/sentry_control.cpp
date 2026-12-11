@@ -357,10 +357,10 @@ FullAutoFeederCommand runFeederCommand(drivers(), &feeder, &refHelper, 1, UNJAM_
 FullAutoFeederCommand runFeederCommandFromMouse(drivers(), &feeder, &refHelper, 1, UNJAM_TIMER_MS);
 FeederLimitCommand feederLimitCommand(drivers(), &feeder, &refHelper, UNJAM_TIMER_MS);
 FeederShotTimingCommand feederShotTimingCommand(drivers(), &feeder, &refHelper, UNJAM_TIMER_MS);
-AutoAimFeederCommand autoAimFeederCommand(drivers(), &feeder, &refHelper, BARREL_IDS, 1, UNJAM_TIMER_MS);
+AutoAimFeederCommand autoAimFeederCommand(drivers(), &feeder, &refHelper, UNJAM_TIMER_MS);
 // Separate instance for the right-mouse mapping so it doesn't share the feeder subsystem
 // requirement with rightSwitchUp's autoAimFeederCommand (holding both would interrupt each other).
-AutoAimFeederCommand autoAimFeederCommandFromMouse(drivers(), &feeder, &refHelper, BARREL_IDS, 1, UNJAM_TIMER_MS);
+AutoAimFeederCommand autoAimFeederCommandFromMouse(drivers(), &feeder, &refHelper, UNJAM_TIMER_MS);
 
 DualBarrelFeederCommand dualBarrelsFeederCommand(drivers(), &feeder, &refHelper, BARREL_IDS, 1, UNJAM_TIMER_MS);
 
@@ -444,6 +444,8 @@ auto leftSwitchMid = std::make_unique<HoldCommandMapping>(
 // the switch off UP and back. -1 (default) = reschedule forever while held; true = end when released.
 auto leftSwitchUp = std::make_unique<HoldRepeatCommandMapping>(
     drivers(),
+    std::vector<Command *>{&gimbalChaseCommand2},
+
    // {&chassisToggleDriveIgnoreGimbalCommand2, &gimbalChaseCommand2},
    // {&chassisToggleDriveIgnoreGimbalCommand2, &matchGimbalControlCommand},
    // {&chassisAutoNavVelocityCommand, &gimbalChaseCommand2},
@@ -459,13 +461,13 @@ auto leftSwitchUp = std::make_unique<HoldRepeatCommandMapping>(
      // {&nav2TokyoMasterCommand, &gimbalFieldRelativeControlCommand2},
      // {&nav2TokyoMasterCommand, &matchGimbalControlCommand},
      // Pre-game: manual tokyo. Once the ref system reports IN_GAME: nav2 auto tokyo.
-     std::vector<Command *>{&autoTokyoPowerLimitedCommand, &gimbalFieldRelativeControlCommand},
+    //  std::vector<Command *>{&autoTokyoPowerLimitedCommand, &gimbalFieldRelativeControlCommand},
      // {&gameGatedTokyoCommand, &matchGimbalControlCommand},
      // {&nav2TokyoMasterCommand},
     // {/*&chassisTokyoCommand,*/ &matchChassisControlCommand, &matchGimbalControlCommand, &matchFiringControlCommand
     // {&chassisAutoNavCommand, &gimbalToggleAimCommand /*&gimbalChaseCommand*/},
     &leftSwitchUpState,
-    true);  // endCommandsWhenNotHeld: stop both commands when the switch leaves UP
+    true);  // endCommandsWhenNotHeld: stop gimbal chase when the switch leaves UP
 
 // Runs shooter only
 auto rightSwitchMid = std::make_unique<HoldCommandMapping>(
